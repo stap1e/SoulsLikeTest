@@ -52,6 +52,25 @@ namespace SoulsLike
             if (IsExhausted && CurrentStamina > maxStamina * 0.1f) { IsExhausted = false; OnStaminaRecovered?.Invoke(); }
         }
 
+        public void Restore(float amount)
+        {
+            if (amount <= 0f)
+                return;
+
+            CurrentStamina = Mathf.Min(maxStamina, CurrentStamina + amount);
+            OnStaminaChanged?.Invoke(CurrentStamina);
+            if (IsExhausted && CurrentStamina > maxStamina * 0.1f) { IsExhausted = false; OnStaminaRecovered?.Invoke(); }
+        }
+
+        public void RestoreToFull()
+        {
+            CurrentStamina = maxStamina;
+            IsExhausted = false;
+            regenTimer = 0f;
+            OnStaminaChanged?.Invoke(CurrentStamina);
+            OnStaminaRecovered?.Invoke();
+        }
+
         public void SetMaxStamina(float newMax) { maxStamina = newMax; CurrentStamina = Mathf.Min(CurrentStamina, maxStamina); OnStaminaChanged?.Invoke(CurrentStamina); }
     }
 }

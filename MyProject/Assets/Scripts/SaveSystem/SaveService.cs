@@ -74,6 +74,14 @@ namespace SoulsLike
             if (progression)
                 data.playerProgression = progression.CaptureSaveData();
 
+            var inventory = FindObjectOfType<InventoryController>(true);
+            if (inventory)
+                data.inventory = inventory.CaptureSaveData();
+
+            var loadout = FindObjectOfType<PlayerInventoryLoadoutController>(true);
+            if (loadout)
+                data.loadout = loadout.CaptureSaveData();
+
             var checkpointManager = FindObjectOfType<CheckpointManager>(true);
             if (checkpointManager)
                 data.checkpoint = checkpointManager.CaptureSaveData();
@@ -92,6 +100,14 @@ namespace SoulsLike
             var progression = FindObjectOfType<PlayerProgressionController>(true);
             if (progression)
                 progression.RestoreFromSaveData(data.playerProgression);
+
+            var inventory = FindObjectOfType<InventoryController>(true);
+            if (inventory)
+                inventory.RestoreFromSaveData(data.inventory);
+
+            var loadout = FindObjectOfType<PlayerInventoryLoadoutController>(true);
+            if (loadout)
+                loadout.RestoreFromSaveData(data.loadout);
 
             var checkpointManager = FindObjectOfType<CheckpointManager>(true);
             if (checkpointManager)

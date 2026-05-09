@@ -50,6 +50,28 @@ namespace SoulsLike
         public void DrainStamina(float a) => Stamina.TryConsume(a);
         public void SetInvincible(bool v, float duration = 0f) => Health.ForceInvincibility(v, duration);
 
+        public bool TryApplyConsumable(ConsumableDefinition definition, PlayerProgressionController progression = null)
+        {
+            if (!definition)
+                return false;
+
+            switch (definition.EffectType)
+            {
+                case ConsumableEffectType.RestoreHealth:
+                    Health.Heal(definition.EffectValue);
+                    return true;
+                case ConsumableEffectType.RestoreStamina:
+                    Stamina.Restore(definition.EffectValue);
+                    return true;
+                case ConsumableEffectType.GainRunes:
+                    progression?.GainRunes(Mathf.RoundToInt(definition.EffectValue));
+                    return progression != null;
+                case ConsumableEffectType.Buff:
+                default:
+                    return false;
+            }
+        }
+
         public void ApplyProgressionStats(PlayerDerivedStats derivedStats, bool refillResources = true)
         {
             if (derivedStats == null)

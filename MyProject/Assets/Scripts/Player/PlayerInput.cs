@@ -14,6 +14,7 @@ namespace SoulsLike
         public bool BlockHeld { get; private set; }
         public bool LockOnPressed { get; private set; }
         public bool InteractPressed { get; private set; }
+        public bool QuickItemPressed { get; private set; }
         public bool RunHeld { get; private set; }
         public bool SwitchTargetLeft { get; private set; }
         public bool SwitchTargetRight { get; private set; }
@@ -30,6 +31,7 @@ namespace SoulsLike
                 BlockHeld = false;
                 LockOnPressed = false;
                 InteractPressed = false;
+                QuickItemPressed = false;
                 RunHeld = false;
                 SwitchTargetLeft = false;
                 SwitchTargetRight = false;
@@ -45,6 +47,7 @@ namespace SoulsLike
             BlockHeld = Input.GetMouseButton(1);
             LockOnPressed = Input.GetMouseButtonDown(2);
             InteractPressed = Input.GetKeyDown(KeyCode.E);
+            QuickItemPressed = Input.GetKeyDown(KeyCode.Alpha1);
             RunHeld = Input.GetKey(KeyCode.LeftShift);
             SwitchTargetLeft = Input.GetKeyDown(KeyCode.Q);
             SwitchTargetRight = Input.GetKeyDown(KeyCode.R);
@@ -64,6 +67,7 @@ namespace SoulsLike
                 BlockHeld = false;
                 LockOnPressed = false;
                 InteractPressed = false;
+                QuickItemPressed = false;
                 RunHeld = false;
                 SwitchTargetLeft = false;
                 SwitchTargetRight = false;

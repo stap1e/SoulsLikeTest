@@ -11,7 +11,7 @@ namespace SoulsLike
 
         public bool IsLit => isLit;
         public bool IsResting { get; private set; }
-        private CheckpointManager cpm; private PlayerStats playerStats; private PlayerInput playerInput; private PlayerProgressionController progression; private UIManager uiManager; private bool inRange;
+        private CheckpointManager cpm; private PlayerStats playerStats; private PlayerInput playerInput; private PlayerProgressionController progression; private PlayerInventoryLoadoutController loadout; private UIManager uiManager; private bool inRange;
 
         void Start()
         {
@@ -19,6 +19,7 @@ namespace SoulsLike
             playerStats = FindObjectOfType<PlayerStats>();
             playerInput = playerStats ? playerStats.GetComponent<PlayerInput>() : FindObjectOfType<PlayerInput>();
             progression = playerStats ? playerStats.GetComponent<PlayerProgressionController>() : FindObjectOfType<PlayerProgressionController>();
+            loadout = playerStats ? playerStats.GetComponent<PlayerInventoryLoadoutController>() : FindObjectOfType<PlayerInventoryLoadoutController>();
             uiManager = FindObjectOfType<UIManager>();
             UpdateVisuals();
         }
@@ -104,6 +105,48 @@ namespace SoulsLike
         public int GetCurrentLevel() => progression ? progression.CurrentLevel : 1;
         public int GetUnspentAttributePoints() => progression ? progression.UnspentAttributePoints : 0;
         public int GetCurrentAttributeValue(PlayerAttributeType attribute) => progression ? progression.GetAttributeValue(attribute) : 0;
+        public string[] GetRightHandWeaponOptions() => loadout ? loadout.GetRightHandWeaponOptionLabels() : Array.Empty<string>();
+        public string[] GetQuickConsumableOptions() => loadout ? loadout.GetQuickConsumableOptionLabels() : Array.Empty<string>();
+        public string GetEquippedRightHandSummary() => loadout ? loadout.GetEquippedRightHandSummary() : "Right Hand: Unavailable";
+        public string GetQuickConsumableSummary() => loadout ? loadout.GetQuickConsumableSummary() : "Quick Item: Unavailable";
+        public string GetUpgradeSummary() => loadout ? loadout.GetEquippedWeaponUpgradeSummary() : "Upgrade: Unavailable";
+        public bool CanUpgradeEquippedWeapon() => CanUseBonfireServices() && loadout != null && loadout.CanUpgradeEquippedRightHand();
+
+        public bool TryEquipRightHandWeaponByIndex(int index)
+        {
+            if (!CanUseBonfireServices() || !loadout)
+                return false;
+
+            bool success = loadout.TryEquipRightHandByOptionIndex(index);
+            if (success)
+                SaveService.Instance?.SaveToActiveSlot();
+
+            return success;
+        }
+
+        public bool TryAssignQuickConsumableByIndex(int index)
+        {
+            if (!CanUseBonfireServices() || !loadout)
+                return false;
+
+            bool success = loadout.TryAssignQuickConsumableByOptionIndex(index);
+            if (success)
+                SaveService.Instance?.SaveToActiveSlot();
+
+            return success;
+        }
+
+        public bool TryUpgradeEquippedWeapon()
+        {
+            if (!CanUseBonfireServices() || !loadout)
+                return false;
+
+            bool success = loadout.TryUpgradeEquippedRightHand();
+            if (success)
+                SaveService.Instance?.SaveToActiveSlot();
+
+            return success;
+        }
 
         public string CapturePersistentState() => JsonUtility.ToJson(new BonfirePersistentState { isLit = isLit });
 

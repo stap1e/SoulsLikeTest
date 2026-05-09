@@ -99,7 +99,7 @@ namespace SoulsLike.Editor
             panelRect.anchorMin = new Vector2(0.5f, 0.5f);
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
-            panelRect.sizeDelta = new Vector2(560f, 700f);
+            panelRect.sizeDelta = new Vector2(720f, 1300f);
             panelRect.anchoredPosition = Vector2.zero;
 
             var panelImage = panel.GetComponent<Image>();
@@ -131,14 +131,31 @@ namespace SoulsLike.Editor
             var enduranceButton = CreateButton("EnduranceButton", "+ Endurance", panel.transform, new Vector2(0f, -585f), new Vector2(220f, 44f));
             var strengthButton = CreateButton("StrengthButton", "+ Strength", panel.transform, new Vector2(0f, -635f), new Vector2(220f, 44f));
             var dexterityButton = CreateButton("DexterityButton", "+ Dexterity", panel.transform, new Vector2(0f, -685f), new Vector2(220f, 44f));
-            var closeButton = CreateButton("CloseButton", "Close", panel.transform, new Vector2(0f, -735f), new Vector2(220f, 44f));
+            var equippedWeapon = CreateText("EquippedWeaponText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -765f), 26f, TextAlignmentOptions.Center);
+            var rightHandSelection = CreateText("RightHandSelectionText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -815f), 24f, TextAlignmentOptions.Center);
+            var previousRightHandButton = CreateButton("PreviousRightHandButton", "<", panel.transform, new Vector2(-180f, -865f), new Vector2(70f, 42f));
+            var nextRightHandButton = CreateButton("NextRightHandButton", ">", panel.transform, new Vector2(180f, -865f), new Vector2(70f, 42f));
+            var equipRightHandButton = CreateButton("EquipRightHandButton", "Equip Right Hand", panel.transform, new Vector2(0f, -865f), new Vector2(220f, 42f));
+            var quickConsumable = CreateText("QuickConsumableText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -925f), 26f, TextAlignmentOptions.Center);
+            var quickConsumableSelection = CreateText("QuickConsumableSelectionText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -975f), 24f, TextAlignmentOptions.Center);
+            var previousQuickConsumableButton = CreateButton("PreviousQuickConsumableButton", "<", panel.transform, new Vector2(-180f, -1025f), new Vector2(70f, 42f));
+            var nextQuickConsumableButton = CreateButton("NextQuickConsumableButton", ">", panel.transform, new Vector2(180f, -1025f), new Vector2(70f, 42f));
+            var assignQuickConsumableButton = CreateButton("AssignQuickConsumableButton", "Set Quick Item", panel.transform, new Vector2(0f, -1025f), new Vector2(220f, 42f));
+            var upgradeInfo = CreateText("UpgradeInfoText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -1100f), 22f, TextAlignmentOptions.Center);
+            upgradeInfo.rectTransform.sizeDelta = new Vector2(640f, 80f);
+            var upgradeWeaponButton = CreateButton("UpgradeWeaponButton", "Upgrade Weapon", panel.transform, new Vector2(0f, -1185f), new Vector2(260f, 48f));
+            var closeButton = CreateButton("CloseButton", "Close", panel.transform, new Vector2(0f, -1245f), new Vector2(220f, 44f));
 
             var menu = panel.GetComponent<BonfireMenuUI>();
             BindBonfireMenu(menu, panel, title, runes, level, cost, points, vigor, endurance, strength, dexterity,
-                levelUpButton, vigorButton, enduranceButton, strengthButton, dexterityButton, closeButton);
+                equippedWeapon, rightHandSelection, quickConsumable, quickConsumableSelection, upgradeInfo,
+                levelUpButton, vigorButton, enduranceButton, strengthButton, dexterityButton,
+                previousRightHandButton, nextRightHandButton, equipRightHandButton,
+                previousQuickConsumableButton, nextQuickConsumableButton, assignQuickConsumableButton,
+                upgradeWeaponButton, closeButton);
 
             var root = panel.GetComponent<RectTransform>();
-            root.sizeDelta = new Vector2(560f, 780f);
+            root.sizeDelta = new Vector2(720f, 1320f);
             return menu;
         }
 
@@ -208,11 +225,23 @@ namespace SoulsLike.Editor
             TextMeshProUGUI endurance,
             TextMeshProUGUI strength,
             TextMeshProUGUI dexterity,
+            TextMeshProUGUI equippedWeapon,
+            TextMeshProUGUI rightHandSelection,
+            TextMeshProUGUI quickConsumable,
+            TextMeshProUGUI quickConsumableSelection,
+            TextMeshProUGUI upgradeInfo,
             Button levelUpButton,
             Button vigorButton,
             Button enduranceButton,
             Button strengthButton,
             Button dexterityButton,
+            Button previousRightHandButton,
+            Button nextRightHandButton,
+            Button equipRightHandButton,
+            Button previousQuickConsumableButton,
+            Button nextQuickConsumableButton,
+            Button assignQuickConsumableButton,
+            Button upgradeWeaponButton,
             Button closeButton)
         {
             var serializedObject = new SerializedObject(menu);
@@ -226,11 +255,23 @@ namespace SoulsLike.Editor
             serializedObject.FindProperty("enduranceText").objectReferenceValue = endurance;
             serializedObject.FindProperty("strengthText").objectReferenceValue = strength;
             serializedObject.FindProperty("dexterityText").objectReferenceValue = dexterity;
+            serializedObject.FindProperty("equippedWeaponText").objectReferenceValue = equippedWeapon;
+            serializedObject.FindProperty("rightHandSelectionText").objectReferenceValue = rightHandSelection;
+            serializedObject.FindProperty("quickConsumableText").objectReferenceValue = quickConsumable;
+            serializedObject.FindProperty("quickConsumableSelectionText").objectReferenceValue = quickConsumableSelection;
+            serializedObject.FindProperty("upgradeInfoText").objectReferenceValue = upgradeInfo;
             serializedObject.FindProperty("levelUpButton").objectReferenceValue = levelUpButton;
             serializedObject.FindProperty("vigorButton").objectReferenceValue = vigorButton;
             serializedObject.FindProperty("enduranceButton").objectReferenceValue = enduranceButton;
             serializedObject.FindProperty("strengthButton").objectReferenceValue = strengthButton;
             serializedObject.FindProperty("dexterityButton").objectReferenceValue = dexterityButton;
+            serializedObject.FindProperty("previousRightHandButton").objectReferenceValue = previousRightHandButton;
+            serializedObject.FindProperty("nextRightHandButton").objectReferenceValue = nextRightHandButton;
+            serializedObject.FindProperty("equipRightHandButton").objectReferenceValue = equipRightHandButton;
+            serializedObject.FindProperty("previousQuickConsumableButton").objectReferenceValue = previousQuickConsumableButton;
+            serializedObject.FindProperty("nextQuickConsumableButton").objectReferenceValue = nextQuickConsumableButton;
+            serializedObject.FindProperty("assignQuickConsumableButton").objectReferenceValue = assignQuickConsumableButton;
+            serializedObject.FindProperty("upgradeWeaponButton").objectReferenceValue = upgradeWeaponButton;
             serializedObject.FindProperty("closeButton").objectReferenceValue = closeButton;
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(menu);

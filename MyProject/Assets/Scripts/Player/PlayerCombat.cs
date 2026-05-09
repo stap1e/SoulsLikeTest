@@ -6,8 +6,8 @@ namespace SoulsLike
     [RequireComponent(typeof(PlayerStats), typeof(PlayerInput), typeof(Animator))]
     public class PlayerCombat : MonoBehaviour
     {
-        [Header("Light Attack")] [SerializeField] private float lightDmg = 25f, lightStam = 18f, lightRange = 1.8f, lightAngle = 70f;
-        [Header("Heavy Attack")] [SerializeField] private float heavyDmg = 45f, heavyStam = 35f, heavyRange = 2.2f, heavyAngle = 50f;
+        [Header("Legacy Fallback Light Attack")] [SerializeField] private float lightDmg = 25f, lightStam = 18f, lightRange = 1.8f, lightAngle = 70f;
+        [Header("Legacy Fallback Heavy Attack")] [SerializeField] private float heavyDmg = 45f, heavyStam = 35f, heavyRange = 2.2f, heavyAngle = 50f;
         [Header("Dodge")] [SerializeField] private float dodgeDist = 4f, dodgeDur = 0.4f, dodgeStam = 25f, dodgeIFrame = 0.2f;
         [Header("Block")] [SerializeField] private float blockDrain = 15f, blockReduction = 0.8f;
         [Header("Combo")] [SerializeField] private float comboWindow = 1.2f;
@@ -17,6 +17,7 @@ namespace SoulsLike
         public bool IsBlocking { get; private set; }
 
         private PlayerStats stats; private PlayerInput input; private LockOnTarget lockOn;
+        private PlayerEquipmentController equipment;
         private Animator anim; private CharacterController cc;
         private int comboCount; private float comboTimer;
         private static readonly int hLA = Animator.StringToHash("LightAttack"), hHA = Animator.StringToHash("HeavyAttack");
@@ -25,6 +26,7 @@ namespace SoulsLike
         void Awake()
         {
             stats = GetComponent<PlayerStats>(); input = GetComponent<PlayerInput>(); lockOn = GetComponent<LockOnTarget>();
+            equipment = GetComponent<PlayerEquipmentController>();
             anim = GetComponent<Animator>(); cc = GetComponent<CharacterController>();
         }
 
@@ -38,28 +40,29 @@ namespace SoulsLike
 
         void HandleAttack()
         {
-            if (input.HeavyAttackPressed && stats.TryConsumeStamina(heavyStam)) StartCoroutine(DoHeavy());
-            else if (input.LightAttackPressed && stats.TryConsumeStamina(lightStam)) StartCoroutine(DoLight());
+            var weapon = GetWeaponStats();
+            if (input.HeavyAttackPressed && stats.TryConsumeStamina(weapon.HeavyStaminaCost)) StartCoroutine(DoHeavy(weapon));
+            else if (input.LightAttackPressed && stats.TryConsumeStamina(weapon.LightStaminaCost)) StartCoroutine(DoLight(weapon));
         }
 
-        IEnumerator DoLight()
+        IEnumerator DoLight(WeaponRuntimeStats weapon)
         {
             IsAttacking = true;
             comboCount = comboTimer > 0 ? Mathf.Min(comboCount + 1, 3) : 1;
             comboTimer = comboWindow;
             anim.SetInteger(hCI, comboCount); anim.SetTrigger(hLA);
             yield return new WaitForSeconds(0.25f);
-            Hit(lightDmg, lightRange, lightAngle);
+            Hit(weapon.LightDamage, weapon.LightRange, weapon.LightAngle);
             yield return new WaitForSeconds(0.3f);
             IsAttacking = false;
         }
 
-        IEnumerator DoHeavy()
+        IEnumerator DoHeavy(WeaponRuntimeStats weapon)
         {
             IsAttacking = true; comboTimer = 0;
             anim.SetTrigger(hHA);
             yield return new WaitForSeconds(0.45f);
-            Hit(heavyDmg, heavyRange, heavyAngle);
+            Hit(weapon.HeavyDamage, weapon.HeavyRange, weapon.HeavyAngle);
             yield return new WaitForSeconds(0.5f);
             IsAttacking = false;
         }
@@ -75,6 +78,29 @@ namespace SoulsLike
                     if (c.TryGetComponent<IDamageable>(out var d) && !d.IsDead())
                         d.TakeDamage(dmg, c.ClosestPoint(o), (c.transform.position - transform.position).normalized);
             }
+        }
+
+        WeaponRuntimeStats GetWeaponStats()
+        {
+            if (equipment)
+            {
+                var equippedStats = equipment.GetRightHandWeaponStats();
+                if (equippedStats != null)
+                    return equippedStats;
+            }
+
+            return new WeaponRuntimeStats
+            {
+                LightDamage = lightDmg,
+                LightStaminaCost = lightStam,
+                LightRange = lightRange,
+                LightAngle = lightAngle,
+                HeavyDamage = heavyDmg,
+                HeavyStaminaCost = heavyStam,
+                HeavyRange = heavyRange,
+                HeavyAngle = heavyAngle,
+                MeetsRequirements = true
+            };
         }
 
         void HandleDodge()

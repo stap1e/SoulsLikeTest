@@ -10,6 +10,8 @@ namespace SoulsLike
         public string sceneName;
         public string savedAtUtc;
         public PlayerProgressionSaveData playerProgression = new();
+        public InventorySaveData inventory = new();
+        public PlayerLoadoutSaveData loadout = new();
         public CheckpointSaveData checkpoint = new();
         public WorldSaveData world = new();
     }

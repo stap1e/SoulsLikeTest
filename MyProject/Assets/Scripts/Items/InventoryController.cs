@@ -40,6 +40,78 @@ namespace SoulsLike
 
         public bool HasItem(ItemDefinition definition, int amount = 1) => definition && HasItem(definition.ItemId, amount);
         public bool HasItem(string itemId, int amount = 1) => GetItemCount(itemId) >= Mathf.Max(1, amount);
+        public bool HasUniqueItem(ItemDefinition definition) => definition && HasUniqueItem(definition.ItemId);
+
+        public bool HasUniqueItem(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                return false;
+
+            foreach (var entry in inventory.uniqueItems)
+            {
+                if (entry != null && entry.ItemId == itemId)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public bool HasUniqueInstance(string instanceId, string expectedItemId = null)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId))
+                return false;
+
+            foreach (var entry in inventory.uniqueItems)
+            {
+                if (entry == null || entry.InstanceId != instanceId)
+                    continue;
+
+                return string.IsNullOrWhiteSpace(expectedItemId) || entry.ItemId == expectedItemId;
+            }
+
+            return false;
+        }
+
+        public string GetFirstUniqueInstanceId(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                return null;
+
+            foreach (var entry in inventory.uniqueItems)
+            {
+                if (entry != null && entry.ItemId == itemId)
+                    return entry.InstanceId;
+            }
+
+            return null;
+        }
+
+        public InventoryUniqueItemEntry GetUniqueEntry(string instanceId)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId))
+                return null;
+
+            foreach (var entry in inventory.uniqueItems)
+            {
+                if (entry != null && entry.InstanceId == instanceId)
+                    return entry;
+            }
+
+            return null;
+        }
+
+        public int GetUniqueItemUpgradeLevel(string instanceId) => GetUniqueEntry(instanceId)?.UpgradeLevel ?? 0;
+
+        public bool TryUpgradeUniqueItem(string instanceId, int levels = 1)
+        {
+            var entry = GetUniqueEntry(instanceId);
+            if (entry == null || levels <= 0)
+                return false;
+
+            entry.IncreaseUpgradeLevel(levels);
+            NotifyInventoryChanged();
+            return true;
+        }
 
         public bool AddItem(ItemDefinition definition, int amount = 1)
         {
@@ -93,6 +165,25 @@ namespace SoulsLike
 
         public bool ConsumeItem(ItemDefinition definition, int amount = 1) => RemoveItem(definition, amount);
         public bool ConsumeItem(string itemId, int amount = 1) => RemoveItem(itemId, amount);
+
+        public bool TryUseConsumable(ConsumableDefinition definition, PlayerStats targetStats, PlayerProgressionController progression = null)
+        {
+            if (!definition || !targetStats || !HasItem(definition, 1))
+                return false;
+
+            if (!targetStats.TryApplyConsumable(definition, progression))
+                return false;
+
+            return ConsumeItem(definition, 1);
+        }
+
+        public InventorySaveData CaptureSaveData() => InventorySaveData.FromState(inventory);
+
+        public void RestoreFromSaveData(InventorySaveData saveData)
+        {
+            inventory = saveData != null ? saveData.ToState() : new InventoryState();
+            NotifyInventoryChanged();
+        }
 
         public void Clear()
         {
