@@ -1,8 +1,9 @@
+using System;
 using UnityEngine;
 
 namespace SoulsLike
 {
-    public class Bonfire : MonoBehaviour
+    public class Bonfire : MonoBehaviour, IPersistentWorldObject
     {
         [SerializeField] private bool isLit = true;
         [SerializeField] private float restDuration = 1.5f;
@@ -10,13 +11,15 @@ namespace SoulsLike
 
         public bool IsLit => isLit;
         public bool IsResting { get; private set; }
-        private CheckpointManager cpm; private PlayerStats playerStats; private PlayerInput playerInput; private bool inRange;
+        private CheckpointManager cpm; private PlayerStats playerStats; private PlayerInput playerInput; private PlayerProgressionController progression; private UIManager uiManager; private bool inRange;
 
         void Start()
         {
             cpm = FindObjectOfType<CheckpointManager>();
             playerStats = FindObjectOfType<PlayerStats>();
             playerInput = playerStats ? playerStats.GetComponent<PlayerInput>() : FindObjectOfType<PlayerInput>();
+            progression = playerStats ? playerStats.GetComponent<PlayerProgressionController>() : FindObjectOfType<PlayerProgressionController>();
+            uiManager = FindObjectOfType<UIManager>();
             UpdateVisuals();
         }
 
@@ -43,6 +46,10 @@ namespace SoulsLike
                 if (behaviour is IResettableWorldObject resettable)
                     resettable.ResetState();
             }
+
+            SaveService.Instance?.SaveToActiveSlot();
+            if (inRange)
+                uiManager?.OpenBonfireMenu(this);
         }
 
         void UpdateVisuals()
@@ -53,6 +60,70 @@ namespace SoulsLike
         }
 
         void OnTriggerEnter(Collider o) { if (o.CompareTag("Player")) inRange = true; }
-        void OnTriggerExit(Collider o) { if (o.CompareTag("Player")) inRange = false; }
+        void OnTriggerExit(Collider o)
+        {
+            if (!o.CompareTag("Player"))
+                return;
+
+            inRange = false;
+            if (uiManager && uiManager.IsBonfireMenuOpen)
+                uiManager.CloseBonfireMenu();
+        }
+
+        public bool CanUseBonfireServices() => inRange && !IsResting && progression != null;
+
+        public int GetLevelUpCost() => progression ? progression.GetLevelUpCost() : 0;
+
+        public bool CanLevelUpPlayer() => CanUseBonfireServices() && progression.CanLevelUp();
+
+        public bool TryLevelUpPlayer()
+        {
+            if (!CanUseBonfireServices())
+                return false;
+
+            bool success = progression.TryLevelUp();
+            if (success)
+                SaveService.Instance?.SaveToActiveSlot();
+
+            return success;
+        }
+
+        public bool TryIncreaseAttribute(PlayerAttributeType attribute)
+        {
+            if (!CanUseBonfireServices())
+                return false;
+
+            bool success = progression.TryIncreaseAttribute(attribute);
+            if (success)
+                SaveService.Instance?.SaveToActiveSlot();
+
+            return success;
+        }
+
+        public int GetCurrentRunes() => progression ? progression.CurrentRunes : 0;
+        public int GetCurrentLevel() => progression ? progression.CurrentLevel : 1;
+        public int GetUnspentAttributePoints() => progression ? progression.UnspentAttributePoints : 0;
+        public int GetCurrentAttributeValue(PlayerAttributeType attribute) => progression ? progression.GetAttributeValue(attribute) : 0;
+
+        public string CapturePersistentState() => JsonUtility.ToJson(new BonfirePersistentState { isLit = isLit });
+
+        public void RestorePersistentState(string stateJson)
+        {
+            if (string.IsNullOrWhiteSpace(stateJson))
+                return;
+
+            var state = JsonUtility.FromJson<BonfirePersistentState>(stateJson);
+            if (state == null)
+                return;
+
+            isLit = state.isLit;
+            UpdateVisuals();
+        }
+
+        [Serializable]
+        class BonfirePersistentState
+        {
+            public bool isLit;
+        }
     }
 }

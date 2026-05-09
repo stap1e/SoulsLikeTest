@@ -22,6 +22,15 @@ namespace SoulsLike
         public UnityEvent OnStaminaExhausted;
         public UnityEvent OnStaminaRecovered;
 
+        public void Configure(float newMaxStamina, float newRegenDelay, float newRegenRate, float newExhaustionPenalty = -1f)
+        {
+            maxStamina = newMaxStamina;
+            regenDelay = newRegenDelay;
+            regenRate = newRegenRate;
+            if (newExhaustionPenalty >= 0f)
+                exhaustionPenalty = newExhaustionPenalty;
+        }
+
         public void Initialize() { CurrentStamina = maxStamina; IsExhausted = false; }
 
         public bool TryConsume(float amount)

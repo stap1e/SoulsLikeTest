@@ -5,6 +5,7 @@ namespace SoulsLike
     public class PlayerInput : MonoBehaviour
     {
         [SerializeField] private float lookSensitivity = 1.5f;
+        public bool InputBlocked { get; private set; }
         public Vector2 MoveInput { get; private set; }
         public Vector2 LookInput { get; private set; }
         public bool LightAttackPressed { get; private set; }
@@ -19,6 +20,22 @@ namespace SoulsLike
 
         void Update()
         {
+            if (InputBlocked)
+            {
+                MoveInput = Vector2.zero;
+                LookInput = Vector2.zero;
+                LightAttackPressed = false;
+                HeavyAttackPressed = false;
+                DodgePressed = false;
+                BlockHeld = false;
+                LockOnPressed = false;
+                InteractPressed = false;
+                RunHeld = false;
+                SwitchTargetLeft = false;
+                SwitchTargetRight = false;
+                return;
+            }
+
             MoveInput = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
             LookInput = new Vector2(Input.GetAxis("Mouse X") * lookSensitivity, Input.GetAxis("Mouse Y") * lookSensitivity);
             bool attackPressed = Input.GetMouseButtonDown(0);
@@ -32,6 +49,25 @@ namespace SoulsLike
             SwitchTargetLeft = Input.GetKeyDown(KeyCode.Q);
             SwitchTargetRight = Input.GetKeyDown(KeyCode.R);
             if (HeavyAttackPressed) RunHeld = false;
+        }
+
+        public void SetInputBlocked(bool blocked)
+        {
+            InputBlocked = blocked;
+            if (blocked)
+            {
+                MoveInput = Vector2.zero;
+                LookInput = Vector2.zero;
+                LightAttackPressed = false;
+                HeavyAttackPressed = false;
+                DodgePressed = false;
+                BlockHeld = false;
+                LockOnPressed = false;
+                InteractPressed = false;
+                RunHeld = false;
+                SwitchTargetLeft = false;
+                SwitchTargetRight = false;
+            }
         }
     }
 }

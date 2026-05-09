@@ -23,9 +23,7 @@ namespace SoulsLike
             anim = GetComponent<Animator>(); combat = GetComponent<PlayerCombat>();
             Health = new HealthSystem(); Stamina = new StaminaSystem();
             Health.Configure(maxHealth, invincibilityAfterHit);
-            SetPrivateField(Stamina, "maxStamina", maxStamina);
-            SetPrivateField(Stamina, "regenDelay", staminaRegenDelay);
-            SetPrivateField(Stamina, "regenRate", staminaRegenRate);
+            Stamina.Configure(maxStamina, staminaRegenDelay, staminaRegenRate);
 
             Health.Initialize(); Stamina.Initialize();
             Health.OnDeath.AddListener(() => { anim?.SetBool(hashDead, true); OnPlayerDeath?.Invoke(); });
@@ -51,6 +49,29 @@ namespace SoulsLike
         public bool TryConsumeStamina(float a) => Stamina.TryConsume(a);
         public void DrainStamina(float a) => Stamina.TryConsume(a);
         public void SetInvincible(bool v, float duration = 0f) => Health.ForceInvincibility(v, duration);
+
+        public void ApplyProgressionStats(PlayerDerivedStats derivedStats, bool refillResources = true)
+        {
+            if (derivedStats == null)
+                return;
+
+            maxHealth = derivedStats.MaxHealth;
+            maxStamina = derivedStats.MaxStamina;
+
+            if (Health != null)
+            {
+                Health.Configure(maxHealth, invincibilityAfterHit);
+                if (refillResources) Health.Revive();
+                else Health.SetMaxHealth(maxHealth);
+            }
+
+            if (Stamina != null)
+            {
+                Stamina.Configure(maxStamina, staminaRegenDelay, staminaRegenRate);
+                if (refillResources) Stamina.Initialize();
+                else Stamina.SetMaxStamina(maxStamina);
+            }
+        }
 
         public void Revive()
         {

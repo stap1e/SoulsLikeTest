@@ -34,3 +34,4 @@
 - 是否需要补充 Inspector 挂载说明和手动验证步骤
 
 详细收敛说明见 `Docs/EngineeringConvergencePlan.md`。
+开发目录与分层规范见 `Docs/DevelopmentGuidelines.md`。

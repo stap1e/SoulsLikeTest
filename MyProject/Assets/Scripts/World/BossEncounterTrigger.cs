@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SoulsLike
 {
-    public class BossEncounterTrigger : MonoBehaviour, IResettableWorldObject
+    public class BossEncounterTrigger : MonoBehaviour, IResettableWorldObject, IPersistentWorldObject
     {
         [Header("Boss")]
         [SerializeField] private EnemyStats boss;
@@ -225,6 +225,39 @@ namespace SoulsLike
         {
             if (registeredBoss)
                 registeredBoss.OnDeath -= HandleBossDeath;
+        }
+
+        public string CapturePersistentState()
+        {
+            return JsonUtility.ToJson(new BossEncounterPersistentState
+            {
+                hasTriggered = HasTriggered,
+                bossDefeated = BossDefeated
+            });
+        }
+
+        public void RestorePersistentState(string stateJson)
+        {
+            if (string.IsNullOrWhiteSpace(stateJson))
+                return;
+
+            var state = JsonUtility.FromJson<BossEncounterPersistentState>(stateJson);
+            if (state == null)
+                return;
+
+            StopAllCoroutines();
+            HasTriggered = state.hasTriggered;
+            EncounterStarted = false;
+            BossDefeated = state.bossDefeated;
+            RefreshPresentationState();
+            UpdateTriggerColliderState();
+        }
+
+        [Serializable]
+        class BossEncounterPersistentState
+        {
+            public bool hasTriggered;
+            public bool bossDefeated;
         }
     }
 }

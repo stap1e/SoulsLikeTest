@@ -13,6 +13,7 @@ Open `MyProject` in Unity Hub to start.
 All new requirements, reviews, searches, and code changes must target `MyProject/Assets/Scripts` only.
 
 See `Docs/EngineeringConvergencePlan.md` for the low-risk convergence strategy, directory rules, and transition guidance.
+See `Docs/DevelopmentGuidelines.md` for the executable development directory and layering rules.
 See `CONTRIBUTING.md` for the day-to-day collaboration rules.
 
 ## Features Implemented

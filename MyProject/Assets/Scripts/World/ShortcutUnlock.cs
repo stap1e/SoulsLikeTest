@@ -1,8 +1,9 @@
+using System;
 using UnityEngine;
 
 namespace SoulsLike
 {
-    public class ShortcutUnlock : MonoBehaviour
+    public class ShortcutUnlock : MonoBehaviour, IPersistentWorldObject
     {
         [SerializeField] private string promptText = "Open Shortcut";
         [SerializeField] private GameObject[] objectsToEnable;
@@ -29,8 +30,7 @@ namespace SoulsLike
         void Unlock()
         {
             IsUnlocked = true;
-            foreach (var target in objectsToEnable) if (target) target.SetActive(true);
-            foreach (var target in objectsToDisable) if (target) target.SetActive(false);
+            ApplyUnlockedState();
             uiManager?.HideInteract();
         }
 
@@ -46,6 +46,37 @@ namespace SoulsLike
             if (!other.CompareTag("Player")) return;
             playerInRange = false;
             uiManager?.HideInteract();
+        }
+
+        public string CapturePersistentState() => JsonUtility.ToJson(new ShortcutUnlockPersistentState { isUnlocked = IsUnlocked });
+
+        public void RestorePersistentState(string stateJson)
+        {
+            if (string.IsNullOrWhiteSpace(stateJson))
+                return;
+
+            var state = JsonUtility.FromJson<ShortcutUnlockPersistentState>(stateJson);
+            if (state == null)
+                return;
+
+            IsUnlocked = state.isUnlocked;
+            if (IsUnlocked)
+            {
+                playerInRange = false;
+                ApplyUnlockedState();
+            }
+        }
+
+        void ApplyUnlockedState()
+        {
+            foreach (var target in objectsToEnable) if (target) target.SetActive(true);
+            foreach (var target in objectsToDisable) if (target) target.SetActive(false);
+        }
+
+        [Serializable]
+        class ShortcutUnlockPersistentState
+        {
+            public bool isUnlocked;
         }
     }
 }
