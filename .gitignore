@@ -1,0 +1,146 @@
+# =========================================================
+# Unity
+# =========================================================
+
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+[Uu]ser[Ss]ettings/
+
+# Asset meta 必须保留
+!/[Aa]ssets/**/*.meta
+!/[Pp]ackages/**/*.meta
+!/[Pp]roject[Ss]ettings/**/*.meta
+
+# 自动生成
+ExportedObj/
+.consulo/
+.gradle/
+.idea/
+
+# Addressables
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/AddressableAssetsData/link.xml
+/[Aa]ssets/AddressableAssetsData/AddressablesBuildTEP.json
+
+# Visual Studio / VSCode / Rider
+.vs/
+.vscode/
+.idea/
+.gradle/
+
+# JetBrains Rider
+*.sln.iml
+
+# C# / Mono
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity3D generated
+sysinfo.txt
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.exe
+*.ipa
+*.xcodeproj
+*.xcworkspace
+
+# Android
+.gradle/
+local.properties
+
+# IL2CPP
+il2cpp_cache/
+
+# Burst
+[Bb]urstDebugInformation_DoNotShip/
+
+# Test Results
+TestResults/
+
+# Crash Reports
+Crashlytics/
+crashlytics-build.properties
+
+# Package Manager
+# 不要忽略 Packages/manifest.json
+# 不要忽略 Packages/packages-lock.json
+
+# Package cache（重点）
+[Pp]ackages/com.unity.testtools.codecoverage/
+[Pp]ackages/com.unity.collab-proxy/
+
+# Streaming Assets generated
+/[Ss]treamingAssets/aa.meta
+/[Ss]treamingAssets/aa/
+
+# DOTS / ECS
+EntityBinaryFiles/
+
+# Recordings
+Recordings/
+
+# Shader cache
+*.hlslcc
+*.compute
+
+# Terrain
+TerrainAutoUpgrade/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Backup files
+*.bak
+*.orig
+*.old
+*.backup
+
+# Temporary
+*.tmp
+
+# Custom
+todo.txt
+notes/
+
+# =========================================================
+# IMPORTANT
+# =========================================================
+# 必须提交：
+#
+# Assets/
+# Packages/
+# ProjectSettings/
+#
+# 以及：
+# Packages/manifest.json
+# Packages/packages-lock.json
+#
+# =========================================================
