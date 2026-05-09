@@ -25,7 +25,7 @@
   - 放第二处篝火和一条回到营地的捷径。
 - `区域 F：Boss Arena`
   - 独立封闭战斗区域。
-  - 使用 `BossArenaController` 控制封门、战后奖励和后置篝火。
+  - 使用 `BossEncounterTrigger` 统一处理开战、封门、Boss 刷新、战后奖励和后置篝火。
 
 ## 地图流向
 
@@ -94,7 +94,7 @@
 - 结构：长方形或圆形封闭场地，尽量避免复杂地形。
 - 放置：
   - Boss 敌人 x1
-  - `BossArenaController` x1
+  - `BossEncounterTrigger` x1
   - Arena blockers x2 到 x4
   - 战后奖励物体 x1
   - 战后篝火 x1，默认隐藏
@@ -109,7 +109,7 @@
   - 负责 Boss 前重试节奏，避免每次从地图最底部重跑。
 - `Bonfire_03_PostBoss`
   - 位于 Boss 战后。
-  - 默认隐藏，由 `BossArenaController` 在 Boss 死亡后激活。
+  - 默认隐藏，由 `BossEncounterTrigger` 在 Boss 死亡后激活。
 
 ## 捷径设计
 
@@ -124,7 +124,7 @@
 ## Boss 流程
 
 - 玩家走进 Boss 门前触发区域。
-- `BossArenaController` 激活封门。
+- `BossEncounterTrigger` 激活封门并在需要时生成 Boss。
 - Boss 战斗开始。
 - Boss 死亡后：
   - 封门关闭
@@ -137,7 +137,7 @@
   - `EnemyStats` 已实现 `IResettableWorldObject`。
   - 篝火休息时会重置敌人位置、状态和生命。
 - Boss 区：
-  - 使用 `BossArenaController` 负责封门和战后奖励。
+  - 使用 `BossEncounterTrigger` 负责封门、Boss 出生和战后奖励。
 - 捷径：
   - 使用 `ShortcutUnlock` 负责玩家交互后切换场景对象状态。
 
@@ -147,7 +147,7 @@
 2. 先把两处篝火和复活点链路跑通。
 3. 放置 `EnemyStats + EnemyAI + EnemyCombat` 预制体并设置巡逻点。
 4. 在前庭放 `ShortcutUnlock`，链接门或梯子对象。
-5. 在 Boss Arena 放 `BossArenaController`、封门对象和 Boss。
+5. 在 Boss Arena 放 `BossEncounterTrigger`、封门对象和 Boss 生成点。
 6. 只在灰盒阶段验证路线、战斗密度和重跑时间，不急着做美术。
 
 ## 验收标准

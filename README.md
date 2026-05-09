@@ -1,7 +1,19 @@
 # SoulsLike - Unity Souls-like Game Framework
 
 Unity 2022.3 third-person Souls-like game framework with complete C# scripts.
-Open this folder in Unity Hub to start.
+Open `MyProject` in Unity Hub to start.
+
+## Development Entry
+
+- Main Unity project: `MyProject`
+- Main script directory: `MyProject/Assets/Scripts`
+- Legacy reference only: `Assets/Scripts`
+
+`Assets/Scripts` is a historical leftover directory and is now treated as read-only reference.
+All new requirements, reviews, searches, and code changes must target `MyProject/Assets/Scripts` only.
+
+See `Docs/EngineeringConvergencePlan.md` for the low-risk convergence strategy, directory rules, and transition guidance.
+See `CONTRIBUTING.md` for the day-to-day collaboration rules.
 
 ## Features Implemented
 

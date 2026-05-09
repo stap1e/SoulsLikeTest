@@ -1,7 +1,10 @@
+using System;
 using UnityEngine;
 
 namespace SoulsLike
 {
+    [Obsolete("BossArenaController 已废弃，请改用 BossEncounterTrigger。", false)]
+    [DisallowMultipleComponent]
     public class BossArenaController : MonoBehaviour, IResettableWorldObject
     {
         [SerializeField] private EnemyStats boss;
@@ -9,48 +12,54 @@ namespace SoulsLike
         [SerializeField] private GameObject victoryReward;
         [SerializeField] private GameObject postBossBonfire;
 
-        public bool EncounterStarted { get; private set; }
-        public bool BossDefeated { get; private set; }
+        private BossEncounterTrigger encounterTrigger;
 
         void Awake()
         {
-            if (boss) boss.OnDeath += HandleBossDeath;
-            SetBlockersActive(false);
-            if (victoryReward) victoryReward.SetActive(false);
-            if (postBossBonfire) postBossBonfire.SetActive(false);
+            EnsureEncounterTrigger();
+            ApplyLegacyConfiguration();
         }
 
-        void OnTriggerEnter(Collider other)
+        void Reset()
         {
-            if (EncounterStarted || BossDefeated || !other.CompareTag("Player")) return;
-            EncounterStarted = true;
-            SetBlockersActive(true);
+            EnsureEncounterTrigger();
+            ApplyLegacyConfiguration();
         }
 
-        void HandleBossDeath()
+        void OnValidate()
         {
-            BossDefeated = true;
-            EncounterStarted = false;
-            SetBlockersActive(false);
-            if (victoryReward) victoryReward.SetActive(true);
-            if (postBossBonfire) postBossBonfire.SetActive(true);
+            EnsureEncounterTrigger();
+            ApplyLegacyConfiguration();
         }
+
+        public bool EncounterStarted => encounterTrigger && encounterTrigger.EncounterStarted;
+        public bool BossDefeated => encounterTrigger && encounterTrigger.BossDefeated;
 
         public void ResetState()
         {
-            if (BossDefeated) return;
-            EncounterStarted = false;
-            SetBlockersActive(false);
-            if (victoryReward) victoryReward.SetActive(false);
-            if (postBossBonfire) postBossBonfire.SetActive(false);
+            if (encounterTrigger)
+                encounterTrigger.ResetState();
         }
 
-        void SetBlockersActive(bool active)
+        void EnsureEncounterTrigger()
         {
-            foreach (var blocker in arenaBlockers)
-                if (blocker) blocker.SetActive(active);
+            if (!encounterTrigger)
+                encounterTrigger = GetComponent<BossEncounterTrigger>();
+
+            if (!encounterTrigger)
+                encounterTrigger = gameObject.AddComponent<BossEncounterTrigger>();
         }
 
-        void OnDestroy() { if (boss) boss.OnDeath -= HandleBossDeath; }
+        void ApplyLegacyConfiguration()
+        {
+            if (!encounterTrigger)
+                return;
+
+            encounterTrigger.ConfigureLegacyArenaController(
+                boss,
+                arenaBlockers,
+                victoryReward,
+                postBossBonfire);
+        }
     }
 }

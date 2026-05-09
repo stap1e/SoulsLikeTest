@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -32,17 +33,44 @@ namespace SoulsLike
 
         private Collider cachedTrigger;
         private EnemyStats registeredBoss;
+        private bool hasInitialized;
 
         void Awake()
         {
             cachedTrigger = GetComponent<Collider>();
-            SetArenaState(false);
-            SetObjectsActive(objectsToEnableOnStart, false);
-            SetObjectsActive(objectsToDisableOnStart, true);
-            SetObjectsActive(objectsToEnableOnVictory, false);
-            SetObjectsActive(objectsToDisableOnVictory, true);
-            if (victoryReward) victoryReward.SetActive(false);
-            if (postBossBonfire) postBossBonfire.SetActive(false);
+            RefreshPresentationState();
+            RegisterBoss(boss);
+            UpdateTriggerColliderState();
+            hasInitialized = true;
+        }
+
+        public void ConfigureLegacyArenaController(
+            EnemyStats legacyBoss,
+            GameObject[] legacyArenaBlockers,
+            GameObject legacyVictoryReward,
+            GameObject legacyPostBossBonfire)
+        {
+            boss = legacyBoss;
+            bossSpawnPoint = null;
+            encounterSpawnGroups = Array.Empty<EnemySpawnGroup>();
+            triggerDelay = 0f;
+
+            arenaBlockers = legacyArenaBlockers;
+            objectsToEnableOnStart = Array.Empty<GameObject>();
+            objectsToDisableOnStart = Array.Empty<GameObject>();
+
+            victoryReward = legacyVictoryReward;
+            postBossBonfire = legacyPostBossBonfire;
+            objectsToEnableOnVictory = Array.Empty<GameObject>();
+            objectsToDisableOnVictory = Array.Empty<GameObject>();
+
+            triggerOnce = true;
+            rearmOnRest = false;
+
+            if (!hasInitialized)
+                return;
+
+            RefreshPresentationState();
             RegisterBoss(boss);
             UpdateTriggerColliderState();
         }
@@ -83,9 +111,7 @@ namespace SoulsLike
                 return;
 
             EncounterStarted = true;
-            SetArenaState(true);
-            SetObjectsActive(objectsToEnableOnStart, true);
-            SetObjectsActive(objectsToDisableOnStart, false);
+            RefreshPresentationState();
 
             if (encounterSpawnGroups != null)
             {
@@ -103,11 +129,7 @@ namespace SoulsLike
         {
             BossDefeated = true;
             EncounterStarted = false;
-            SetArenaState(false);
-            SetObjectsActive(objectsToEnableOnVictory, true);
-            SetObjectsActive(objectsToDisableOnVictory, false);
-            if (victoryReward) victoryReward.SetActive(true);
-            if (postBossBonfire) postBossBonfire.SetActive(true);
+            RefreshPresentationState();
             UpdateTriggerColliderState();
         }
 
@@ -141,6 +163,41 @@ namespace SoulsLike
                 if (target) target.SetActive(active);
         }
 
+        void RefreshPresentationState()
+        {
+            if (BossDefeated)
+            {
+                SetArenaState(false);
+                SetObjectsActive(objectsToEnableOnStart, true);
+                SetObjectsActive(objectsToDisableOnStart, false);
+                SetObjectsActive(objectsToEnableOnVictory, true);
+                SetObjectsActive(objectsToDisableOnVictory, false);
+                if (victoryReward) victoryReward.SetActive(true);
+                if (postBossBonfire) postBossBonfire.SetActive(true);
+                return;
+            }
+
+            if (EncounterStarted)
+            {
+                SetArenaState(true);
+                SetObjectsActive(objectsToEnableOnStart, true);
+                SetObjectsActive(objectsToDisableOnStart, false);
+                SetObjectsActive(objectsToEnableOnVictory, false);
+                SetObjectsActive(objectsToDisableOnVictory, true);
+                if (victoryReward) victoryReward.SetActive(false);
+                if (postBossBonfire) postBossBonfire.SetActive(false);
+                return;
+            }
+
+            SetArenaState(false);
+            SetObjectsActive(objectsToEnableOnStart, false);
+            SetObjectsActive(objectsToDisableOnStart, true);
+            SetObjectsActive(objectsToEnableOnVictory, false);
+            SetObjectsActive(objectsToDisableOnVictory, true);
+            if (victoryReward) victoryReward.SetActive(false);
+            if (postBossBonfire) postBossBonfire.SetActive(false);
+        }
+
         void UpdateTriggerColliderState()
         {
             if (!cachedTrigger)
@@ -160,13 +217,7 @@ namespace SoulsLike
             if (rearmOnRest)
                 HasTriggered = false;
 
-            SetArenaState(false);
-            SetObjectsActive(objectsToEnableOnStart, false);
-            SetObjectsActive(objectsToDisableOnStart, true);
-            SetObjectsActive(objectsToEnableOnVictory, false);
-            SetObjectsActive(objectsToDisableOnVictory, true);
-            if (victoryReward) victoryReward.SetActive(false);
-            if (postBossBonfire) postBossBonfire.SetActive(false);
+            RefreshPresentationState();
             UpdateTriggerColliderState();
         }
 
